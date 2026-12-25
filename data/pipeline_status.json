@@ -74,7 +74,7 @@
     },
     "factor_test": {
       "ok": true,
-      "at": "2026-12-25T12:04:17Z",
+      "at": "2026-12-25T12:53:20Z",
       "detail": {
         "coverage": {
           "source": "sina getKLineData scale=240 datalen=1023",
@@ -97,22 +97,29 @@
         "survivors": [
           "X_oversold_bounce",
           "X_amihud",
+          "Q_ivol20",
+          "Q_ivol60",
+          "Q_max20",
+          "Q_pv_corr20",
           "vol10",
+          "Q_parkinson20",
+          "Q_range20",
           "X_R60",
+          "Q_vol_ratio20",
           "X_mom_voladj",
           "X_skew10",
           "X_amt_accel"
         ],
-        "n_current_signal_rows": 3664
+        "n_current_signal_rows": 7933
       },
       "error": null
     },
     "stock_selection": {
       "ok": true,
-      "at": "2026-12-25T12:04:17Z",
+      "at": "2026-12-25T12:53:20Z",
       "detail": {
         "signal_date": "2026-12-25",
-        "n_current_signal_rows": 3664,
+        "n_current_signal_rows": 7933,
         "n_focus": 30,
         "n_oversold_current": 4
       },
@@ -120,29 +127,29 @@
     },
     "risk_check": {
       "ok": true,
-      "at": "2026-12-25T12:05:09Z",
+      "at": "2026-12-25T12:54:05Z",
       "detail": {
-        "n_candidates": 24,
-        "pass": 14,
-        "caution": 9,
-        "exclude": 1,
+        "n_candidates": 23,
+        "pass": 15,
+        "caution": 8,
+        "exclude": 0,
         "news_fail": 0,
         "ann_fail": 0,
-        "quotes": 24
+        "quotes": 23
       },
       "error": null
     },
     "write_recommendation": {
       "ok": true,
-      "at": "2026-12-25T12:23:28Z",
+      "at": "2026-12-25T12:54:05Z",
       "detail": {
         "signal_date": "2026-12-25",
-        "pass": 14,
-        "caution": 9,
-        "exclude": 1
+        "pass": 15,
+        "caution": 8,
+        "exclude": 0
       },
       "error": null
     }
   },
-  "updated_at": "2026-12-25T12:23:28Z"
+  "updated_at": "2026-12-25T12:54:05Z"
 }
