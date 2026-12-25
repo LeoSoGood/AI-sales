@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-25T12:54:05Z",
+  "generated_at": "2026-12-25T14:54:25Z",
   "signal_date": "2026-12-25",
   "source": "rise_factor_pipeline",
   "disclaimer": "本研究仅供观察，不构成投资建议。个股历史胜率不是对未来三日的预测。",
@@ -2021,7 +2021,7 @@
       "verdict": "pass",
       "reasons": null,
       "incomplete": null,
-      "recent_titles": "股东权益增减 || 资产负债表附注 || 现金流量表附注 || 资产减值准备 || 永杰新材:关于以集中竞价交易方式回购股份的预案",
+      "recent_titles": "股东权益增减 || 资产负债表附注 || 现金流量表附注 || 资产减值准备 || 永杰新材:第五届董事会第二十六次会议决议公告",
       "notes": null,
       "not_low_risk": false,
       "sources": "tencent_quote;sina_corp_news;eastmoney_notice",
@@ -2636,31 +2636,31 @@
   },
   "pipeline": {
     "ok": true,
-    "started_at": "2026-12-25T11:59:51Z",
+    "started_at": "2026-12-25T14:47:23Z",
     "steps": {
       "data_refresh": {
         "ok": true,
-        "at": "2026-12-25T11:58:18Z",
+        "at": "2026-12-25T14:48:53Z",
         "detail": {
           "source": "sina getKLineData scale=240 datalen=1023",
           "adjust": "none(raw)",
           "target_day": "2026-12-25",
           "n_codes": 3053,
-          "ok": 3,
-          "skip": 3050,
+          "ok": 3053,
+          "skip": 0,
           "err": 0,
           "success_ratio": 1.0,
           "date_min": "2022-06-02",
           "date_max": "2026-12-25",
           "includes_target_day": true,
-          "finished_at": "2026-12-25T11:58:18Z"
+          "finished_at": "2026-12-25T14:48:53Z",
+          "errors": []
         },
-        "error": null,
-        "note": "Initial full download succeeded; subsequent pipeline run reused the panel after confirming target day 2026-12-25."
+        "error": null
       },
       "industry": {
         "ok": true,
-        "at": "2026-12-25T12:00:36Z",
+        "at": "2026-12-25T14:49:39Z",
         "detail": {
           "source": "eastmoney_csrc",
           "universe": 3053,
@@ -2710,7 +2710,7 @@
       },
       "factor_test": {
         "ok": true,
-        "at": "2026-12-25T12:53:20Z",
+        "at": "2026-12-25T14:53:47Z",
         "detail": {
           "coverage": {
             "source": "sina getKLineData scale=240 datalen=1023",
@@ -2752,7 +2752,7 @@
       },
       "stock_selection": {
         "ok": true,
-        "at": "2026-12-25T12:53:20Z",
+        "at": "2026-12-25T14:53:47Z",
         "detail": {
           "signal_date": "2026-12-25",
           "n_current_signal_rows": 7933,
@@ -2763,7 +2763,7 @@
       },
       "risk_check": {
         "ok": true,
-        "at": "2026-12-25T12:54:05Z",
+        "at": "2026-12-25T14:54:25Z",
         "detail": {
           "n_candidates": 23,
           "pass": 15,
@@ -2774,19 +2774,8 @@
           "quotes": 23
         },
         "error": null
-      },
-      "write_recommendation": {
-        "ok": true,
-        "at": "2026-12-25T12:23:28Z",
-        "detail": {
-          "signal_date": "2026-12-25",
-          "pass": 14,
-          "caution": 9,
-          "exclude": 1
-        },
-        "error": null
       }
     },
-    "updated_at": "2026-12-25T12:54:05Z"
+    "updated_at": "2026-12-25T14:54:25Z"
   }
 }
