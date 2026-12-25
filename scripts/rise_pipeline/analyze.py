@@ -21,6 +21,10 @@ QUANT = [
     "R1", "R5", "R10", "R20", "vol10", "pos", "expand", "draw10", "X_R60", "X_rev5_mom20",
     "X_accel", "X_quiet", "X_amt_accel", "X_gap", "X_dist20h", "X_dist60h", "X_rs1", "X_skew10",
     "X_upfreq10", "X_amihud", "X_mom_voladj", "X_ind_rs5", "X_path_up", "ind_breadth", "ind_breadth5",
+    "Q_mom_6_1", "Q_mom_12_1", "Q_high_252", "Q_max20", "Q_min20",
+    "Q_overnight20", "Q_intraday20", "Q_parkinson20", "Q_downvol20",
+    "Q_vol_ratio20", "Q_kurt20", "Q_range20", "Q_beta60", "Q_beta20",
+    "Q_ivol60", "Q_ivol20", "Q_resid_mom", "Q_pv_corr20",
 ]
 RULES = [
     "X_oversold_bounce", "C_trend_pull", "C_coil_vol", "C_rs_persist", "C_gap_cont", "C_mild_pos",
@@ -134,6 +138,38 @@ def build_factors(g: pd.DataFrame) -> pd.DataFrame:
         (g["R20"] > 0.03) & (g["R10"] > -0.05) & (g["R5"] > 0) & (g["expand"] > 1.15) & (g["pos"] > 0.55)
     ).astype(float)
     g["C_theme_candidate"] = ((g["R5"] > 0) & (g["R10"] > -0.05) & (g["expand"] > 1.2) & (g["X_rs1"] > 0)).astype(float)
+
+    # Established price/volume factor families, scored on the same next-3-day split.
+    overnight = o / c.shift(1) - 1
+    intraday = c / o.replace(0, np.nan) - 1
+    g["Q_mom_6_1"] = c.shift(21) / c.shift(126) - 1
+    g["Q_mom_12_1"] = c.shift(21) / c.shift(252) - 1
+    g["Q_high_252"] = c / h.rolling(252, min_periods=180).max() - 1
+    g["Q_max20"] = r1.rolling(20, min_periods=15).max()
+    g["Q_min20"] = r1.rolling(20, min_periods=15).min()
+    g["Q_overnight20"] = overnight.rolling(20, min_periods=15).mean()
+    g["Q_intraday20"] = intraday.rolling(20, min_periods=15).mean()
+    park = (np.log(h / l.replace(0, np.nan)) ** 2) / (4 * np.log(2))
+    g["Q_parkinson20"] = np.sqrt(park.rolling(20, min_periods=15).mean())
+    neg2 = np.where(r1 < 0, r1 ** 2, 0.0)
+    g["Q_downvol20"] = np.sqrt(pd.Series(neg2, index=g.index).rolling(20, min_periods=15).mean())
+    g["Q_vol_ratio20"] = g["volume"] / g["volume"].shift(1).rolling(20, min_periods=15).mean()
+    g["Q_kurt20"] = r1.rolling(20, min_periods=15).kurt()
+    rng = (h - l) / c.replace(0, np.nan)
+    g["Q_range20"] = rng.rolling(20, min_periods=15).mean()
+    mkt = g["mkt_ret"]
+    for win, minp, beta_name, ivol_name in (
+        (60, 40, "Q_beta60", "Q_ivol60"),
+        (20, 15, "Q_beta20", "Q_ivol20"),
+    ):
+        cov = r1.rolling(win, min_periods=minp).cov(mkt)
+        varx = mkt.rolling(win, min_periods=minp).var()
+        vary = r1.rolling(win, min_periods=minp).var()
+        g[beta_name] = cov / varx.replace(0, np.nan)
+        g[ivol_name] = np.sqrt((vary - (cov ** 2) / varx.replace(0, np.nan)).clip(lower=0))
+    resid = r1 - g["Q_beta60"] * mkt
+    g["Q_resid_mom"] = resid.shift(5).rolling(60, min_periods=40).sum()
+    g["Q_pv_corr20"] = r1.rolling(20, min_periods=15).corr(g["volume"].pct_change())
     return g
 
 
