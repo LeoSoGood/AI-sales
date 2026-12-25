@@ -1,0 +1,45 @@
+{
+  "source": "eastmoney_csrc",
+  "universe": 3053,
+  "mapped": 3053,
+  "nonempty": 3053,
+  "coverage": 1.0,
+  "notes": [
+    "baostock unavailable: baostock login/query timed out after 20s",
+    "used Eastmoney INDUSTRYCSRC1 as CSRC industry source"
+  ],
+  "audit": [
+    {
+      "code6": "000408",
+      "industry": "C26化学原料和化学制品制造业",
+      "industry_raw": "制造业-化学原料和化学制品制造业",
+      "source": "eastmoney_csrc"
+    },
+    {
+      "code6": "001326",
+      "industry": "C38电气机械和器材制造业",
+      "industry_raw": "制造业-电气机械和器材制造业",
+      "source": "eastmoney_csrc"
+    },
+    {
+      "code6": "600233",
+      "industry": "G60邮政业",
+      "industry_raw": "交通运输、仓储和邮政业-邮政业",
+      "source": "eastmoney_csrc"
+    },
+    {
+      "code6": "600884",
+      "industry": "C39计算机、通信和其他电子设备制造业",
+      "industry_raw": "制造业-计算机、通信和其他电子设备制造业",
+      "source": "eastmoney_csrc"
+    },
+    {
+      "code6": "603993",
+      "industry": "B09有色金属矿采选业",
+      "industry_raw": "采矿业-有色金属矿采选业",
+      "source": "eastmoney_csrc"
+    }
+  ],
+  "concept_membership": "unavailable",
+  "theme_unit": "CSRC industry"
+}

@@ -11,18 +11,26 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pipeline dependencies
+        run: pip install pandas numpy requests baostock
+      - name: Refresh rise-factor recommendation
+        run: python3 scripts/rise_pipeline/run.py
       - name: Refresh snapshot
         run: python3 scripts/update_snapshot.py
-      - name: Commit updated index.html
+      - name: Commit updated recommendation and snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add index.html data/recommendation.json data/pipeline_status.json data/universe.json research/pass2 rise-factors.html
           if git diff --cached --quiet; then
-            echo "index.html unchanged"
+            echo "no recommendation or snapshot changes"
             exit 0
           fi
-          git commit -m "Refresh A-share cockpit snapshot"
+          git commit -m "Refresh rise-factor recommendation and cockpit snapshot"
           git push origin HEAD:main

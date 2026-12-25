@@ -6,5 +6,6 @@
   "start": "2022-06-02",
   "end": "2026-12-25",
   "rows": 3057923,
-  "includes_2026_12_25": true
+  "includes_latest": true,
+  "industry_source": "eastmoney_csrc"
 }

@@ -141,14 +141,15 @@ def factor_rows(records: list[dict[str, str]]) -> list[list[str]]:
 def build() -> str:
     coverage = json.loads((SRC / "coverage.json").read_text(encoding="utf-8"))
     factors = read_csv("factor_split_mainboard.csv")
-    survivors = [r for r in factors if r["survives"] == "True"]
+    survivors = [r for r in factors if str(r["survives"]) in ("True", "true", "1")]
     non_oversold = read_csv("non_oversold_survivors.csv")
     failed = [r for r in factors if r["factor"] in FAILED_COMBOS]
     themes = read_csv("theme_oos.csv")
-    theme_survivors = [r for r in themes if r["survives"] == "True"]
+    theme_survivors = [r for r in themes if str(r["survives"]) in ("True", "true", "1")]
     signals = read_csv("final_list_risk_checked.csv")
     signals_ranked = sorted(signals, key=lambda r: (-float(r["hist_win_oos"]), r["code"]))
     oversold = read_csv("current_oversold_bounce.csv")
+    signal_date = coverage.get("end") or (signals[0]["signal_date"] if signals else "")
 
     survivor_table = table(
         ["因子", "方向", "样本外胜率", "样本外基准", "样本外边", "样本外均收益", "样本数"],
@@ -198,8 +199,10 @@ def build() -> str:
             notes.append("已排除，不进入推荐展示")
         if rec["unstable"] == "True" or int(rec["hist_n_oos"]) < 8:
             notes.append(f"历史信号仅 {rec['hist_n_oos']} 次，样本不足，标为不稳定")
-        if rec["code"] == "001326":
-            notes.append("信号日上涨 9.74%，并有股票交易异常波动公告；虽标记为通过，不可视为低风险")
+        if rec.get("notes"):
+            notes.append(rec["notes"])
+        elif rec["code"] == "001326" or "异常波动" in (rec.get("recent_titles") or ""):
+            notes.append("近期存在异常波动或大幅涨跌，虽标记为通过，不可视为低风险")
         if rec["reasons"]:
             notes.append(rec["reasons"])
         verdict = rec["verdict"]
@@ -291,12 +294,12 @@ table{{border-collapse:collapse;width:100%;text-align:left}}th{{font-size:14px;c
   <div class="row">
     <div>
       <h1>上涨因素研究</h1>
-      <p class="sub">沪深主板 · 信号日 {e(coverage["end"])} · 三日收盘方向 · 独立研究页，不改动现有推荐规则</p>
+      <p class="sub">沪深主板 · 信号日 {e(coverage["end"])} · 三日收盘方向 · 股票推荐使用同一流程输出</p>
     </div>
   </div>
   <div class="risk" id="risk-banner">
     <strong>风险说明（请先阅读）</strong>
-    个股历史胜率明显高于因子层胜率，不能当作预测。联域股份信号日上涨 9.74%，并有股票交易异常波动公告，虽被标记为通过，不可视为低风险。价格未复权。非流动性所用成交额按收盘价乘成交量近似。本研究不构成投资建议。
+    个股历史胜率明显高于因子层胜率，不能当作预测。若推荐股出现异常波动公告或信号日大幅涨跌，即使风控标记为通过，也不可视为低风险。价格未复权。非流动性所用成交额按收盘价乘成交量近似。本研究不构成投资建议。
   </div>
   <div class="jump">
     <a href="#method">1. 如何找到因素</a>
@@ -318,7 +321,7 @@ table{{border-collapse:collapse;width:100%;text-align:left}}th{{font-size:14px;c
       <li>样本覆盖沪深主板全市场，共 {nfmt(coverage["codes"])} 只股票。</li>
       <li>行情来自新浪日线，区间 {e(coverage["start"])} 至 {e(coverage["end"])}，复权方式为未复权。</li>
       <li>结果定义为信号日后第 3 个交易日收盘价相对信号日收盘价；上涨计为一次胜利。</li>
-      <li>时间切分：2023-01-01 至 2024-06-30 只决定分位方向；2024-07-01 至 2024-12-31 用于筛选；2025-01-01 至 2026-12-22 作为样本外判定。最近 3 个交易日没有完整三日结局，因此样本外截止到 2026-12-22。</li>
+      <li>时间切分：2023-01-01 至 2024-06-30 只决定分位方向；2024-07-01 至 2024-12-31 用于筛选；2025-01-01 起至信号日前第 3 个交易日作为样本外判定。最近 3 个交易日没有完整三日结局。</li>
       <li>存活条件：方向选择期、筛选期、样本外相对当日全样本基准的胜率边均大于 0。</li>
       <li>本页信号日为 {e(coverage["end"])}。</li>
     </ol>
@@ -345,9 +348,9 @@ table{{border-collapse:collapse;width:100%;text-align:left}}th{{font-size:14px;c
   </section>
 
   <section class="box pad" id="signals">
-    <h2>4. 2026-12-25 当日仍在触发的股票</h2>
+    <h2>4. {e(signal_date)} 当日仍在触发的股票</h2>
     <p class="note">名单取自 final_list_risk_checked.csv，按该股自身样本外 3 日胜率从高到低排列，并给出样本数。分位因子每日大约命中截面 20%，这里只展示当前触发且经过风控核对的名单。风控结论：通过 {pass_n} 只，谨慎 {caution_n} 只，排除 {exclude_n} 只。</p>
-    <p class="note">ST百傲（603360）因 ST 被排除，不进入推荐展示。四只超跌反弹股票各自历史信号均少于 8 次，全部标为不稳定。</p>
+    <p class="note">ST 股票不进入推荐展示。历史信号少于 8 次的样本标为不稳定，并放入谨慎名单。</p>
     {signal_table}
     <h3 style="margin-top:22px">当日超跌反弹触发（均不稳定）</h3>
     {oversold_table}
@@ -357,7 +360,7 @@ table{{border-collapse:collapse;width:100%;text-align:left}}th{{font-size:14px;c
     <h2>5. 风险说明</h2>
     <ul class="notes">
       <li>个股层历史胜率明显高于因子层胜率。例如因子层最强的超跌反弹样本外胜率为 {pct(oversold_edge["oos_win"])}，而部分个股历史胜率超过 80%。这些个股数字是该股在对应因子上的历史频率，不是对未来三日的预测。</li>
-      <li>联域股份（001326）在信号日上涨 9.74%，近期公告含“股票交易异常波动公告”。风控表将其标记为通过，因此页面不把它展示为低风险。</li>
+      <li>若某只通过风控的股票在信号日大幅涨跌，或近期公告含异常波动，页面仍不把它展示为低风险。</li>
       <li>本轮日线价格未复权。短窗 3 日结果受除权干扰较小，长动量仍可能含噪声。</li>
       <li>Amihud 非流动性所用成交额按收盘价乘成交量近似，不是交易所原始成交额。</li>
       <li>新闻和公告接口可能返回不完整结果；Amihud、低波动等因子的胜率优势也不等于扣除交易成本后的收益。</li>
