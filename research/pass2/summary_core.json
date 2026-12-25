@@ -1,0 +1,297 @@
+{
+  "coverage": {
+    "source": "sina getKLineData scale=240 datalen=1023",
+    "adjust": "none(raw)",
+    "codes": 3053,
+    "dates": 1110,
+    "start": "2022-06-02",
+    "end": "2026-12-25",
+    "rows": 3057923,
+    "includes_latest": true,
+    "industry_source": "eastmoney_csrc"
+  },
+  "signal_date": "2026-12-25",
+  "split": {
+    "IS": "2023-01-01..2024-06-30",
+    "VAL": "2024-07-01..2024-12-31",
+    "OOS": "2025-01-01..2026-12-22",
+    "oos_end": "2026-12-22",
+    "signal_date": "2026-12-25"
+  },
+  "outcome": "close[t+3]/close[t]-1 > 0 (raw sina close)",
+  "industry_source": "eastmoney_csrc",
+  "theme_unit": "CSRC industry; concept membership unavailable",
+  "survivors": [
+    {
+      "factor": "X_oversold_bounce",
+      "kind": "rule",
+      "direction": "flag",
+      "is_edge": 0.1546729868901489,
+      "val_edge": 0.029239668133655417,
+      "oos_edge": 0.04409566189632885,
+      "oos_win": 0.5238056282722513,
+      "oos_win_base": 0.47970996637592245,
+      "oos_ret_mean": 0.0051563396118581295,
+      "oos_n": 12224
+    },
+    {
+      "factor": "X_amihud",
+      "kind": "quantile",
+      "direction": "high",
+      "is_edge": 0.028493353274981925,
+      "val_edge": 0.02590537371841367,
+      "oos_edge": 0.028189725462248072,
+      "oos_win": 0.5079988792921554,
+      "oos_win_base": 0.4798091538299073,
+      "oos_ret_mean": 0.0032727657817304134,
+      "oos_n": 289103
+    },
+    {
+      "factor": "vol10",
+      "kind": "quantile",
+      "direction": "low",
+      "is_edge": 0.014697075613710586,
+      "val_edge": 0.01304889765275491,
+      "oos_edge": 0.012536035032686688,
+      "oos_win": 0.49234597509539374,
+      "oos_win_base": 0.47980994006270705,
+      "oos_ret_mean": 0.0009871500078588724,
+      "oos_n": 288541
+    },
+    {
+      "factor": "X_R60",
+      "kind": "quantile",
+      "direction": "low",
+      "is_edge": 0.004070747961149812,
+      "val_edge": 0.006603090018464486,
+      "oos_edge": 0.007741815988826173,
+      "oos_win": 0.4876140989482751,
+      "oos_win_base": 0.47987228295944895,
+      "oos_ret_mean": 0.0016963968519121408,
+      "oos_n": 287908
+    },
+    {
+      "factor": "X_mom_voladj",
+      "kind": "quantile",
+      "direction": "low",
+      "is_edge": 0.0011845482812375407,
+      "val_edge": 0.015990429667099904,
+      "oos_edge": 0.004533648329989148,
+      "oos_win": 0.4843435883926962,
+      "oos_win_base": 0.47980994006270705,
+      "oos_ret_mean": 0.000821041117887944,
+      "oos_n": 288508
+    },
+    {
+      "factor": "X_skew10",
+      "kind": "quantile",
+      "direction": "low",
+      "is_edge": 0.006411245187271597,
+      "val_edge": 0.002907999612433043,
+      "oos_edge": 0.0027246044214390697,
+      "oos_win": 0.4825345444841461,
+      "oos_win_base": 0.47980994006270705,
+      "oos_ret_mean": 0.00034063798375427723,
+      "oos_n": 288541
+    },
+    {
+      "factor": "X_amt_accel",
+      "kind": "quantile",
+      "direction": "low",
+      "is_edge": 0.002430559592624504,
+      "val_edge": 0.017537399942140097,
+      "oos_edge": 0.002234015873636419,
+      "oos_win": 0.48205465920316104,
+      "oos_win_base": 0.4798206433295246,
+      "oos_ret_mean": 0.001534333685413003,
+      "oos_n": 288515
+    }
+  ],
+  "non_oversold_survivors": [
+    {
+      "factor": "X_amihud",
+      "kind": "quantile",
+      "direction": "high",
+      "oos_edge": 0.028189725462248072,
+      "oos_win": 0.5079988792921554,
+      "oos_win_base": 0.4798091538299073,
+      "oos_ret_mean": 0.0032727657817304134,
+      "oos_n": 289103
+    },
+    {
+      "factor": "vol10",
+      "kind": "quantile",
+      "direction": "low",
+      "oos_edge": 0.012536035032686688,
+      "oos_win": 0.49234597509539374,
+      "oos_win_base": 0.47980994006270705,
+      "oos_ret_mean": 0.0009871500078588724,
+      "oos_n": 288541
+    },
+    {
+      "factor": "X_R60",
+      "kind": "quantile",
+      "direction": "low",
+      "oos_edge": 0.007741815988826173,
+      "oos_win": 0.4876140989482751,
+      "oos_win_base": 0.47987228295944895,
+      "oos_ret_mean": 0.0016963968519121408,
+      "oos_n": 287908
+    },
+    {
+      "factor": "X_mom_voladj",
+      "kind": "quantile",
+      "direction": "low",
+      "oos_edge": 0.004533648329989148,
+      "oos_win": 0.4843435883926962,
+      "oos_win_base": 0.47980994006270705,
+      "oos_ret_mean": 0.000821041117887944,
+      "oos_n": 288508
+    },
+    {
+      "factor": "X_skew10",
+      "kind": "quantile",
+      "direction": "low",
+      "oos_edge": 0.0027246044214390697,
+      "oos_win": 0.4825345444841461,
+      "oos_win_base": 0.47980994006270705,
+      "oos_ret_mean": 0.00034063798375427723,
+      "oos_n": 288541
+    },
+    {
+      "factor": "X_amt_accel",
+      "kind": "quantile",
+      "direction": "low",
+      "oos_edge": 0.002234015873636419,
+      "oos_win": 0.48205465920316104,
+      "oos_win_base": 0.4798206433295246,
+      "oos_ret_mean": 0.001534333685413003,
+      "oos_n": 288515
+    }
+  ],
+  "theme_oos": [
+    {
+      "factor": "X_oversold_bounce",
+      "survives": true,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 1726,
+      "oos_theme_win": 0.5078813921889976,
+      "oos_theme_win_base": 0.5146266107947463,
+      "oos_theme_edge": -0.006745218605748767,
+      "top_themes": "A04渔业,S91综合,B11开采专业及辅助性活动,G60邮政业,M73研究和试验发展,J66货币金融服务,C41其他制造业,C42废弃资源综合利用业"
+    },
+    {
+      "factor": "X_amihud",
+      "survives": true,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 25834,
+      "oos_theme_win": 0.501401563523056,
+      "oos_theme_win_base": 0.47854053938689484,
+      "oos_theme_edge": 0.022861024136161204,
+      "top_themes": "B10非金属矿采选业,J69其他金融业,B11开采专业及辅助性活动,B08黑色金属矿采选业,E49建筑安装业,C28化学纤维制造业,A05农、林、牧、渔专业及辅助性活动,D44电力、热力生产和供应业"
+    },
+    {
+      "factor": "vol10",
+      "survives": true,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 24970,
+      "oos_theme_win": 0.4909498948263934,
+      "oos_theme_win_base": 0.4796392881297349,
+      "oos_theme_edge": 0.01131060669665855,
+      "top_themes": "E49建筑安装业,B10非金属矿采选业,E47房屋建筑业,H61住宿业,R87广播、电视、电影和录音制作业,A01农业,N78公共设施管理业,C25石油、煤炭及其他燃料加工业"
+    },
+    {
+      "factor": "X_R60",
+      "survives": true,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 24815,
+      "oos_theme_win": 0.486631713811589,
+      "oos_theme_win_base": 0.4801451908468218,
+      "oos_theme_edge": 0.006486522964767218,
+      "top_themes": "C43金属制品、机械和设备修理业,M73研究和试验发展,C19皮革、毛皮、羽毛及其制品和制鞋业,R89体育,A01农业,H61住宿业,E47房屋建筑业,B10非金属矿采选业"
+    },
+    {
+      "factor": "X_mom_voladj",
+      "survives": true,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 24556,
+      "oos_theme_win": 0.48240671592720336,
+      "oos_theme_win_base": 0.4803764306553519,
+      "oos_theme_edge": 0.0020302852718514317,
+      "top_themes": "M73研究和试验发展,H61住宿业,A05农、林、牧、渔专业及辅助性活动,B11开采专业及辅助性活动,B10非金属矿采选业,L71租赁业,C28化学纤维制造业,A01农业"
+    },
+    {
+      "factor": "X_skew10",
+      "survives": true,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 26522,
+      "oos_theme_win": 0.48321206704451874,
+      "oos_theme_win_base": 0.47991053872658296,
+      "oos_theme_edge": 0.0033015283179357257,
+      "top_themes": "B10非金属矿采选业,G60邮政业,H61住宿业,R89体育,A01农业,H62餐饮业,M73研究和试验发展,B07石油和天然气开采业"
+    },
+    {
+      "factor": "X_amt_accel",
+      "survives": true,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 25072,
+      "oos_theme_win": 0.48649490986262983,
+      "oos_theme_win_base": 0.48451723410105657,
+      "oos_theme_edge": 0.0019776757615732406,
+      "top_themes": "C43金属制品、机械和设备修理业,E49建筑安装业,C41其他制造业,H61住宿业,C20木材加工和木、竹、藤、棕、草制品业,R87广播、电视、电影和录音制作业,G60邮政业,M73研究和试验发展"
+    },
+    {
+      "factor": "R20",
+      "survives": false,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 24333,
+      "oos_theme_win": 0.4815801449486769,
+      "oos_theme_win_base": 0.47796640256979167,
+      "oos_theme_edge": 0.0036137423788852453,
+      "top_themes": "C43金属制品、机械和设备修理业,M75科技推广和应用服务业,B10非金属矿采选业,C19皮革、毛皮、羽毛及其制品和制鞋业,B07石油和天然气开采业,M73研究和试验发展,G60邮政业,R89体育"
+    },
+    {
+      "factor": "X_upfreq10",
+      "survives": false,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 24642,
+      "oos_theme_win": 0.4815653484622666,
+      "oos_theme_win_base": 0.48046933084700005,
+      "oos_theme_edge": 0.0010960176152665633,
+      "top_themes": "R88文化艺术业,M73研究和试验发展,B10非金属矿采选业,S91综合,A01农业,M75科技推广和应用服务业,C23印刷和记录媒介复制业,C20木材加工和木、竹、藤、棕、草制品业"
+    },
+    {
+      "factor": "C_mild_pos",
+      "survives": false,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 4861,
+      "oos_theme_win": 0.4720324689105699,
+      "oos_theme_win_base": 0.48229292490755965,
+      "oos_theme_edge": -0.010260455996989892,
+      "top_themes": "E49建筑安装业,M73研究和试验发展,B08黑色金属矿采选业,G58多式联运和运输代理业,C41其他制造业,B07石油和天然气开采业,C19皮革、毛皮、羽毛及其制品和制鞋业,N78公共设施管理业"
+    },
+    {
+      "factor": "X_gap",
+      "survives": false,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 25531,
+      "oos_theme_win": 0.4798613683047151,
+      "oos_theme_win_base": 0.47918806527291335,
+      "oos_theme_edge": 0.000673303031801732,
+      "top_themes": "M75科技推广和应用服务业,J68保险业,L71租赁业,R87广播、电视、电影和录音制作业,E50建筑装饰、装修和其他建筑业,C19皮革、毛皮、羽毛及其制品和制鞋业,C20木材加工和木、竹、藤、棕、草制品业,A04渔业"
+    },
+    {
+      "factor": "C_trend_pull",
+      "survives": false,
+      "theme_unit": "csrc_industry",
+      "oos_theme_events": 5585,
+      "oos_theme_win": 0.47193053019044967,
+      "oos_theme_win_base": 0.48422011705300844,
+      "oos_theme_edge": -0.01228958686255878,
+      "top_themes": "A01农业,A05农、林、牧、渔专业及辅助性活动,A04渔业,H62餐饮业,M73研究和试验发展,C20木材加工和木、竹、藤、棕、草制品业,A03畜牧业,M74专业技术服务业"
+    }
+  ],
+  "n_current_signal_rows": 3664,
+  "n_oversold_current": 4,
+  "strongest_stock_factor": "X_oversold_bounce"
+}

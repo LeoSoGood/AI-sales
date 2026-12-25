@@ -1,0 +1,7 @@
+data/raw/
+data/cache/
+_fetch_checkpoint.json.gz
+_refresh_report.json
+__pycache__/
+*.pyc
+.venv/
