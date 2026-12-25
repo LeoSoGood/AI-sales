@@ -1,0 +1,10 @@
+{
+  "source": "sina getKLineData scale=240 datalen=1023",
+  "adjust": "none(raw)",
+  "codes": 3053,
+  "dates": 1110,
+  "start": "2022-06-02",
+  "end": "2026-12-25",
+  "rows": 3057923,
+  "includes_2026_12_25": true
+}
