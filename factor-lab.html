@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>因子回测 · A股因子雷达</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132d38;background:#f3f6f8;font:16px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;--accent:#007765;--line:#dce5e9;--muted:#526875}
+header{background:#102c37;color:white}header>div,main{margin:auto;width:min(1180px,93%)}header>div,.row,nav,.brand,.brand i,.actions{display:flex;align-items:center;gap:14px}header>div{height:76px;gap:36px}.brand{font-size:20px;font-weight:700;white-space:nowrap;gap:11px;color:white;text-decoration:none}.brand i{width:32px;height:32px;border-radius:100%;background:repeating-radial-gradient(circle,transparent 0 5px,#62e1be 6px 7px),conic-gradient(from 22deg,#62e1be,transparent 25%);border:1px solid #6ee3cb;justify-content:center}.brand i:after{content:'';background:#8ef3cf;height:5px;width:5px;border-radius:50%}
+nav{height:100%;gap:18px;overflow:auto}a{text-decoration:none;color:var(--accent)}nav a{color:#c4d4db;display:flex;gap:8px;align-items:center;height:100%;border-bottom:3px solid transparent;padding-top:3px;white-space:nowrap;font-size:14px}nav a[aria-current]{border-color:#60dec0;color:white;font-weight:bold}nav a:hover{color:white}
+main{padding:34px 0 60px}.row{justify-content:space-between;flex-wrap:wrap;gap:12px}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:.02em}h2{font-size:18px}.sub,small,.note{color:var(--muted);font-size:14px}.sub{margin:5px 0 0}.note{margin-top:14px;line-height:1.85}
+.box{border:1px solid var(--line);border-radius:13px;background:white;margin-top:18px;overflow:hidden;box-shadow:0 2px 5px #14394a04}.pad{padding:20px 24px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.controls label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.controls select{width:100%;height:40px;border:1px solid #cbd9df;border-radius:8px;padding:0 10px;background:white;color:#132d38;font:inherit}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:0}.metrics>div{padding:18px 20px;border-right:1px solid var(--line)}.metrics>div:last-child{border:none}.metrics b{display:block;font-size:24px;margin-top:6px}.metrics .up{color:#0a7a4b}.metrics .down{color:#b42318}
+.notice,.risk{background:#fff6df;color:#805019;border-radius:7px;padding:12px 16px;font-size:14px;margin-top:14px;line-height:1.8}.risk{background:#fff1dc}
+.button{display:inline-flex;align-items:center;height:36px;padding:0 12px;border:1px solid #cbd9df;border-radius:7px;background:white;color:#153440;font-size:14px}
+table{border-collapse:collapse;width:100%;text-align:left}th{font-size:13px;color:#50636f;background:#f7f9fa;font-weight:500;white-space:nowrap}th,td{padding:11px 14px;border-bottom:1px solid #e5ecef;vertical-align:top}tr:last-child td{border:none}tbody tr:hover{background:#f9fcfc}tbody tr.active{background:#e8f7f2}.num{text-align:right;white-space:nowrap}td small{display:block;color:var(--muted);font-size:12px}
+.scroll{overflow:auto}.pill{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;background:#eef2f5;color:var(--muted)}.pill.pass{background:#d2f4e9;color:#006658}
+.chart{width:100%;height:220px;display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:960px){.controls,.metrics,.grid2{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:690px){header>div{display:block;height:auto;padding:15px 0 0}.controls,.metrics,.grid2{grid-template-columns:1fr}nav{height:52px}}
+</style>
+</head>
+<body>
+<header><div>
+  <a class="brand" href="index.html#/daily-picks"><i></i>A股因子雷达</a>
+  <nav>
+    <a href="index.html#/daily-picks">股票推荐</a>
+    <a href="index.html#/strategy">策略管理</a>
+    <a href="index.html#/backtest">策略回测</a>
+    <a href="#/" aria-current="page">因子回测</a>
+    <a href="index.html#/winrate">胜率观察</a>
+    <a href="rise-factors.html">上涨因素</a>
+    <a href="index.html#/data">行情数据</a>
+  </nav>
+</div></header>
+<main id="app"><p class="sub">正在加载回测结果…</p></main>
+<script>
+(()=>{
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=x=>x==null||Number.isNaN(Number(x))?'—':(Number(x)*100).toFixed(2)+'%';
+const pp=x=>x==null||Number.isNaN(Number(x))?'—':((Number(x)>=0?'+':'')+(Number(x)*100).toFixed(2)+'pp');
+const tone=x=>x==null||Number.isNaN(Number(x))?'':(Number(x)>0?'up':Number(x)<0?'down':'');
+const app=document.getElementById('app');
+let lab=null, state={range:'y2026', factor:null, strategy:'equal_weight'};
+(function bootStateFromQuery(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('range')) state.range=q.get('range');
+  if(q.get('factor')) state.factor=q.get('factor');
+  if(q.get('strategy')) state.strategy=q.get('strategy');
+})();
+
+function pairKey(factorId, strategyId){
+  if(strategyId==='survivor_composite') return '__composite__|survivor_composite';
+  return factorId+'|'+strategyId;
+}
+function getPair(){
+  const rng=lab.ranges[state.range];
+  if(!rng) return null;
+  return rng.pairs[pairKey(state.factor, state.strategy)]||null;
+}
+function dirText(f){
+  if(!f) return '';
+  if(f.direction==='flag') return '规则触发';
+  if(f.direction==='high') return '高分位（前20%）';
+  if(f.direction==='low') return '低分位（后20%）';
+  return f.direction;
+}
+function svgCurve(curve, baseCurve){
+  if(!curve||!curve.dates||!curve.dates.length) return '<p class="note">暂无权益曲线</p>';
+  const w=900,h=220,pad=28;
+  const series=[{name:'策略',color:'#007765',eq:curve.equity||[]}];
+  if(baseCurve&&baseCurve.equity&&baseCurve.equity.length===curve.equity.length){
+    series.push({name:'全市场等权',color:'#8aa0ab',eq:baseCurve.equity});
+  }
+  const all=series.flatMap(s=>s.eq);
+  let mn=Math.min(...all), mx=Math.max(...all);
+  if(mn===mx){mn-=0.01;mx+=0.01}
+  const n=curve.dates.length;
+  const x=i=>pad+(n<=1?0:i*(w-2*pad)/(n-1));
+  const y=v=>h-pad-((v-mn)/(mx-mn))*(h-2*pad);
+  const paths=series.map(s=>{
+    const d=s.eq.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+    return '<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2.2"/>';
+  }).join('');
+  const zero=y(1);
+  const legend=series.map(s=>'<span style="color:'+s.color+'">● '+esc(s.name)+'</span>').join('　');
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="三分仓权益曲线">'
+    +'<line x1="'+pad+'" x2="'+(w-pad)+'" y1="'+zero+'" y2="'+zero+'" stroke="#dce5e9" stroke-dasharray="4 4"/>'
+    +paths
+    +'<text x="'+pad+'" y="16" fill="#526875" font-size="12">起点=1.0（三分仓累计）</text>'
+    +'<text x="'+(w-pad)+'" y="16" text-anchor="end" fill="#526875" font-size="12">'+esc(curve.dates[curve.dates.length-1]||'')+'</text>'
+    +'</svg><div class="note">'+legend+'</div>';
+}
+
+function render(){
+  if(!lab){app.innerHTML='<p class="sub">加载失败。</p>';return}
+  const factors=lab.factors||[];
+  const strategies=lab.strategies||[];
+  if(!state.factor) state.factor=(factors.find(f=>f.survives)||factors[0]||{}).factor;
+  const factor=factors.find(f=>f.factor===state.factor)||factors[0];
+  const strategy=strategies.find(s=>s.id===state.strategy)||strategies[0];
+  const rng=lab.ranges[state.range];
+  const pair=getPair();
+  const base=rng&&rng.baseline;
+  const meta=lab.meta||{};
+
+  const factorOpts=factors.map(f=>'<option value="'+esc(f.factor)+'"'+(f.factor===state.factor?' selected':'')+'>'
+    +esc(f.label)+(f.survives?' · 存活':'')+'</option>').join('');
+  const stratOpts=strategies.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===state.strategy?' selected':'')+'>'
+    +esc(s.label)+'</option>').join('');
+  const rangeOpts=Object.entries(lab.ranges).map(([id,r])=>'<option value="'+esc(id)+'"'+(id===state.range?' selected':'')+'>'
+    +esc(r.label||id)+'（'+esc(r.start)+' ~ '+esc(r.end)+'）</option>').join('');
+
+  // comparison: all factors under selected strategy
+  let factorRows='';
+  if(state.strategy==='survivor_composite'){
+    const p=rng.pairs['__composite__|survivor_composite'];
+    factorRows='<tr class="active"><td>存活因子等权综合<small>不随单因子切换</small></td><td>综合</td><td class="num">'
+      +pct(p&&p.win)+'</td><td class="num">'+pct(p&&p.avg_ret)+'</td><td class="num">'+pct(p&&p.cum_ret)
+      +'</td><td class="num">'+pp(p&&p.win_vs_base)+'</td><td class="num">'+pp(p&&p.ret_vs_base)
+      +'</td><td class="num">'+((p&&p.n)||0).toLocaleString('zh-CN')+'</td></tr>';
+  } else {
+    factorRows=factors.map(f=>{
+      const p=rng.pairs[pairKey(f.factor, state.strategy)];
+      if(!p) return '';
+      const active=f.factor===state.factor?' class="active"':'';
+      return '<tr'+active+' data-factor="'+esc(f.factor)+'"><td>'+esc(f.label)+'<small>'+esc(f.factor)
+        +(f.survives?' · 存活':'')+'</small></td><td>'+esc(dirText(f))+'</td><td class="num">'
+        +pct(p.win)+'</td><td class="num">'+pct(p.avg_ret)+'</td><td class="num">'+pct(p.cum_ret)
+        +'</td><td class="num">'+pp(p.win_vs_base)+'</td><td class="num">'+pp(p.ret_vs_base)
+        +'</td><td class="num">'+(p.n||0).toLocaleString('zh-CN')+'</td></tr>';
+    }).join('');
+  }
+
+  // comparison: all strategies under selected factor
+  const stratRows=strategies.map(s=>{
+    const p=rng.pairs[pairKey(state.factor, s.id)];
+    if(!p) return '';
+    const active=s.id===state.strategy?' class="active"':'';
+    const note=s.depends_on_factor===false?'<small>不依赖当前所选单因子</small>':'';
+    return '<tr'+active+' data-strategy="'+esc(s.id)+'"><td>'+esc(s.label)+note+'</td><td class="num">'
+      +pct(p.win)+'</td><td class="num">'+pct(p.avg_ret)+'</td><td class="num">'+pct(p.cum_ret)
+      +'</td><td class="num">'+pp(p.win_vs_base)+'</td><td class="num">'+pp(p.ret_vs_base)
+      +'</td><td class="num">'+(p.ndays||0)+'</td></tr>';
+  }).join('');
+
+  const depNote=strategy&&strategy.depends_on_factor===false
+    ? '<div class="risk">当前策略「'+esc(strategy.label)+'」不依赖上方所选单因子；更换因子不会改变该策略曲线，只会改变左侧「同策略下各因子」对照表。</div>'
+    : '';
+
+  app.innerHTML=
+    '<div class="row"><div><h1>因子回测</h1><p class="sub">因子与策略分开选择 · 默认窗口 '
+    +esc(rng.start)+' ~ '+esc(rng.end)+' · 面板 '+esc(meta.panel_start)+' ~ '+esc(meta.panel_end)
+    +'</p></div><div class="actions"><a class="button" href="index.html#/daily-picks">股票推荐</a>'
+    +'<a class="button" href="rise-factors.html">上涨因素</a></div></div>'
+    +'<section class="box pad"><div class="controls">'
+    +'<div><label>回测区间</label><select id="rangeSel">'+rangeOpts+'</select></div>'
+    +'<div><label>因子（单独选项）</label><select id="factorSel">'+factorOpts+'</select></div>'
+    +'<div><label>策略（单独选项）</label><select id="stratSel">'+stratOpts+'</select></div>'
+    +'</div>'
+    +'<div class="notice" style="margin-top:16px">方向来源：'+esc(meta.direction_source)
+    +'<br>胜率定义：'+esc(meta.win_definition)
+    +'<br>组合记账：'+esc(meta.portfolio_accounting)
+    +'<br>收益口径：'+esc(meta.costs)+' · 结果：'+esc(meta.outcome)
+    +'<br>2026年1月：'+(meta.january_2026&&meta.january_2026.present_in_panel?'日线已覆盖，首个交易日 '+esc(meta.january_2026.first_trading_day):'缺失')
+    +'</div>'+depNote+'</section>'
+    +'<section class="box"><div class="metrics">'
+    +'<div><span class="sub">个股信号胜率</span><b class="'+tone(pair&&pair.win_vs_base)+'">'+pct(pair&&pair.win)+'</b><small>基准 '+pct(base&&base.win)+' · 差 '+pp(pair&&pair.win_vs_base)+'</small></div>'
+    +'<div><span class="sub">平均 3 日收益</span><b class="'+tone(pair&&pair.avg_ret)+'">'+pct(pair&&pair.avg_ret)+'</b><small>基准 '+pct(base&&base.avg_ret)+' · 差 '+pp(pair&&pair.ret_vs_base)+'</small></div>'
+    +'<div><span class="sub">三分仓累计收益</span><b class="'+tone(pair&&pair.cum_ret)+'">'+pct(pair&&pair.cum_ret)+'</b><small>基准 '+pct(base&&base.cum_ret)+'</small></div>'
+    +'<div><span class="sub">样本数</span><b>'+((pair&&pair.n)||0).toLocaleString('zh-CN')+'</b><small>信号日 '+(pair&&pair.ndays||0)+' / 区间 '+ (rng.ndays||0)+'</small></div>'
+    +'<div><span class="sub">当前组合</span><b style="font-size:16px;line-height:1.35;margin-top:10px">'+esc(factor&&factor.label)+'<br><span class="sub">'+esc(strategy&&strategy.label)+'</span></b></div>'
+    +'</div></section>'
+    +'<section class="box pad"><h2>权益曲线（三分仓）</h2>'
+    +'<p class="sub" style="margin:6px 0 12px">'+esc(strategy&&strategy.desc||'')+' · 因子方向：'+esc(dirText(factor))
+    +(factor&&factor.survives?' · <span class="pill pass">存活</span>':'')+'</p>'
+    +svgCurve(pair&&pair.curve, base&&base.curve)+'</section>'
+    +'<div class="grid2">'
+    +'<section class="box pad"><h2>同策略下各因子</h2><p class="sub">策略固定为「'+esc(strategy&&strategy.label)+'」</p>'
+    +'<div class="scroll" style="margin-top:10px;max-height:420px"><table><thead><tr><th>因子</th><th>方向</th><th class="num">胜率</th><th class="num">平均收益</th><th class="num">累计</th><th class="num">胜率差</th><th class="num">收益差</th><th class="num">样本</th></tr></thead><tbody id="factorTable">'
+    +factorRows+'</tbody></table></div></section>'
+    +'<section class="box pad"><h2>同因子下各策略</h2><p class="sub">因子固定为「'+esc(factor&&factor.label)+'」</p>'
+    +'<div class="scroll" style="margin-top:10px;max-height:420px"><table><thead><tr><th>策略</th><th class="num">胜率</th><th class="num">平均收益</th><th class="num">累计</th><th class="num">胜率差</th><th class="num">收益差</th><th class="num">交易日</th></tr></thead><tbody id="stratTable">'
+    +stratRows+'</tbody></table></div></section>'
+    +'</div>'
+    +'<p class="note">本页读取预计算的 <code>data/backtest_lab.json</code>。重建命令：<code>python3 scripts/build_backtest_lab.py</code>。未改股票推荐逻辑。</p>';
+
+  document.getElementById('rangeSel').onchange=e=>{state.range=e.target.value;render()};
+  document.getElementById('factorSel').onchange=e=>{state.factor=e.target.value;render()};
+  document.getElementById('stratSel').onchange=e=>{state.strategy=e.target.value;render()};
+  document.getElementById('factorTable').onclick=e=>{
+    const tr=e.target.closest('tr[data-factor]'); if(!tr) return;
+    state.factor=tr.getAttribute('data-factor'); render();
+  };
+  document.getElementById('stratTable').onclick=e=>{
+    const tr=e.target.closest('tr[data-strategy]'); if(!tr) return;
+    state.strategy=tr.getAttribute('data-strategy'); render();
+  };
+}
+
+fetch('data/backtest_lab.json',{cache:'no-store'}).then(r=>{
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}).then(data=>{lab=data;document.title='因子回测 · A股因子雷达';render()}).catch(err=>{
+  app.innerHTML='<div class="risk">无法加载 data/backtest_lab.json：'+esc(err.message)+'</div>';
+});
+})();
+</script>
+</body>
+</html>

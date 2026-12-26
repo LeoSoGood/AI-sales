@@ -228,7 +228,7 @@ if(typeof module!=='undefined')module.exports=Radar;
 (()=>{
 const R=Radar,$=id=>document.getElementById(id),app=$('app'),fmt=x=>x.toLocaleString('zh-CN',{maximumFractionDigits:2}),fixed=x=>x.toFixed(2),pct=x=>(x>0?'+':'')+fixed(x)+'%',tone=x=>x>0?'up':x<0?'down':'',price=x=>fixed(x/1000),when=s=>R.label(R.times[s.slot]),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const modes={steady:['稳步上行','早盘以来价格走强，距当日高点不足 1%。'],volume:['放量走强','成交额达到过去五日同时段中位数的两倍以上，股价高于昨收。'],bounce:['低位回升','盘中低点较昨收跌超 1%，随后自低点回升至少 1.5%。']};
-const routes={'daily-picks':['股票推荐','M4 5h16M4 12h16M4 19h16'],backtest:['策略回测','M3 3v18h18M6 15l5-6 4 3 6-8'],winrate:['胜率观察','M4 19V9m6 10V5m6 14v-7'],strategy:['策略管理','M4 7h7m4 0h5M4 17h3m4 0h9M11 4v6h4V4zM7 14v6h4v-6z'],data:['行情数据','M3 6h18v13H3zM3 11h18M9 11v8']};
+const routes={'daily-picks':['股票推荐','M4 5h16M4 12h16M4 19h16'],'factor-lab':['因子回测','M4 19l4-6 4 3 4-8 4 11H4z'],backtest:['策略回测','M3 3v18h18M6 15l5-6 4 3 6-8'],winrate:['胜率观察','M4 19V9m6 10V5m6 14v-7'],strategy:['策略管理','M4 7h7m4 0h5M4 17h3m4 0h9M11 4v6h4V4zM7 14v6h4v-6z'],data:['行情数据','M3 6h18v13H3zM3 11h18M9 11v8']};
 $('nav').innerHTML=Object.entries(routes).map(([id,[name,d]])=>'<a id="n'+id+'" href="#/'+id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'+name+'</a>').join('')+'<a id="nrise" href="rise-factors.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg>上涨因素</a>';
 let db,s={...R.defaults},p,q='',market='全部',dateIndex,last,route,busy=false;
 try{let saved=JSON.parse(localStorage.getItem('iq-strategy-v1'));if(saved&&Object.hasOwn(modes,saved.mode)&&[0,1,2].includes(saved.slot)&&['count','min','ratio','limit'].every(k=>Number.isFinite(saved[k])))s=saved}catch{}
@@ -496,8 +496,8 @@ async function winratePage(){
 }
 
 async function render(){
- let path=location.hash.replace(/^#\/?/,'');if(path==='rise-factors'){location.replace('rise-factors.html');return}route=Object.hasOwn(routes,path)?path:'daily-picks';
- if(!db && !['daily-picks','strategy','backtest','winrate'].includes(route))route='data';
+ let path=location.hash.replace(/^#\/?/,'');if(path==='rise-factors'){location.replace('rise-factors.html');return}if(path==='factor-lab'){location.replace('factor-lab.html');return}route=Object.hasOwn(routes,path)?path:'daily-picks';
+ if(!db && !['daily-picks','strategy','backtest','winrate','factor-lab'].includes(route))route='data';
  for(let k in routes){let a=$('n'+k);if(k===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  document.title=routes[route][0]+' · A股因子雷达';
  let view=({'daily-picks':picks,backtest,strategy,winrate:winratePage,data:dataPage})[route]();
